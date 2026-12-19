@@ -46,7 +46,7 @@ export default defineNuxtConfig({
             }
         },
         experimental: {
-            sqliteConnector: process.env.NODE_ENV === 'development' && !process.versions.bun ? 'native' : 'bun'
+            sqliteConnector: 'bun'
         }
     },
 
