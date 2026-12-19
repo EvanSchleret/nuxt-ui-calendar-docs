@@ -8,8 +8,9 @@ const { docs } = useAppConfig()
 if (!docs.ecosystem) throw createError({ statusCode: 404, statusMessage: 'Page not found' })
 const route = useRoute()
 const { data, status } = useLazyFetch('/api/github-stars', { server: false, key: 'ecosystem-metadata' })
+const { data: packages, error: catalogError, refresh } = await useEcosystem()
 const active = computed(() => ecosystemFilters.find(filter => filter.id === route.query.framework) ?? ecosystemFilters[0]!)
-const visible = computed(() => ecosystemPackages
+const visible = computed(() => packages.value
     .filter(pkg => active.value.id === 'all' || pkg.framework === active.value.id)
     .map(pkg => ({
         ...pkg,
@@ -63,7 +64,23 @@ const current = useRuntimeConfig().public.github.releaseRepositories
         </div>
 
         <p
-            v-if="status === 'error'"
+            v-if="catalogError"
+            role="alert"
+        >
+            The package catalogue is temporarily unavailable.
+            <UButton
+                variant="link"
+                @click="refresh()"
+            >
+                Retry
+            </UButton>
+            <NuxtLink
+                :to="docs.author.site"
+                class="text-primary hover:underline"
+            >Visit the portfolio</NuxtLink>
+        </p>
+        <p
+            v-else-if="status === 'error'"
             class="text-sm text-muted mb-6"
         >
             Some GitHub statistics are temporarily unavailable.

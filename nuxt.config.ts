@@ -1,5 +1,3 @@
-import { ecosystemPackages } from './app/utils/ecosystem'
-
 import { docs } from './docs.config'
 
 const siteUrl = process.env.SITE_URL || docs.url
@@ -64,7 +62,6 @@ export default defineNuxtConfig({
             github: {
                 profile: docs.author.github,
                 releaseRepositories: docs.repositories,
-                repositories: docs.ecosystem ? ecosystemPackages.map(pkg => pkg.repository) : docs.repositories,
                 portfolio: docs.ecosystem ? docs.portfolio : ''
             }
         }

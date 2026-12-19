@@ -18,15 +18,21 @@ export default defineCachedEventHandler(async (event) => {
     }
     if (config.githubToken) headers.Authorization = `Bearer ${config.githubToken}`
 
-    const portfolio = config.public.github.portfolio
-        ? await $fetch<PortfolioPackage[]>(config.public.github.portfolio, {
+    const { portfolio: source, releaseRepositories } = config.public.github
+    const names = source
+        ? (await event.$fetch('/api/oss-catalog')).map(item => item.repository)
+        : releaseRepositories
+    if (!names.length) return { total: null, repositories: [] }
+
+    const portfolio = source
+        ? await $fetch<PortfolioPackage[]>(source, {
             timeout: 2500,
             retry: 0
         }).catch(() => [])
         : []
 
     const options = { headers, timeout: 3500, retry: 0 }
-    const repositories = await Promise.all(config.public.github.repositories.map(async (repository: string) => {
+    const repositories = await Promise.all(names.map(async (repository: string) => {
         const entry = Array.isArray(portfolio) && portfolio.find(pkg => pkg.fullName === repository)
         if (entry && typeof entry.stars === 'number') {
             return {
@@ -56,4 +62,4 @@ export default defineCachedEventHandler(async (event) => {
         : null
 
     return { total, repositories }
-}, { maxAge: 3600, swr: true, getKey: () => 'ecosystem-v1' })
+}, { maxAge: 3600, swr: true, getKey: () => 'ecosystem-v2' })
